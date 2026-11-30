@@ -2,29 +2,19 @@ name: Auto Sync Upstream
 
 on:
   schedule:
-    - cron: '0 4 * * *' # 每天 UTC 04:00（北京时间 12:00）自动检查
-  workflow_dispatch: # 保留手动触发入口，方便测试
+    - cron: '0 4 * * *'
+  workflow_dispatch:
 
 permissions:
-  contents: write # 关键：赋予工作流推送代码的权限
+  contents: write
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout fork
-        uses: actions/checkout@v4
+      - name: Sync with upstream repo
+        uses: aormsby/Fork-Sync-With-Upstream-action@v3.4
         with:
-          fetch-depth: 0 # 必须获取完整历史，否则无法正确合并
-
-      - name: Add upstream and fetch
-        run: |
-          git remote add upstream https://github.com/upbeat-backbone-bose/cf-zt-cn-split.git
-          git fetch upstream
-
-      - name: Merge upstream main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git merge upstream/main --no-edit
-          git push origin main
+          upstream_repository: upbeat-backbone-bose/cf-zt-cn-split
+          upstream_branch: master        # 上游分支名
+          target_branch: master            # 你自己的分支名，请按实际确认
