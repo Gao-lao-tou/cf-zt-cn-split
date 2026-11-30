@@ -10,8 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with:
-          ref: my-fallback-feature
 
       - name: Set up Python
         uses: actions/setup-python@v6
