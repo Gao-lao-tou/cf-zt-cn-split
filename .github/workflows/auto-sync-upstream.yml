@@ -12,9 +12,15 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout fork
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
       - name: Sync with upstream repo
         uses: aormsby/Fork-Sync-With-Upstream-action@v3.4
         with:
-          upstream_repository: upbeat-backbone-bose/cf-zt-cn-split
-          upstream_branch: master        # 上游分支名
-          target_branch: master            # 你自己的分支名，请按实际确认
+          upstream_sync_repo: upbeat-backbone-bose/cf-zt-cn-split
+          upstream_sync_branch: master
+          target_sync_branch: master
+          target_repo_token: ${{ secrets.GITHUB_TOKEN }}
