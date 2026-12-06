@@ -31,10 +31,11 @@ jobs:
           if git merge upstream/master --no-edit; then
             echo "✅ 合并成功，无冲突。"
           else
-            # 专门处理 .last-sync 的 modify/delete 冲突：保留删除
-            if git status --porcelain | grep -qE '^(DU|UD|AA) \.last-sync$'; then
-              echo "🔧 检测到 .last-sync 冲突，保留删除状态。"
-              git rm -f .last-sync || true
+            # 处理 .last-sync 的 modify/delete 冲突：直接接受上游版本
+            if git status --porcelain | grep -qE '^(DU|UD|AA|DD) \.last-sync$'; then
+              echo "🔧 检测到 .last-sync 冲突，接受上游版本。"
+              git checkout upstream/master -- .last-sync
+              git add -f .last-sync
             fi
 
             # 如果还有其他未解决的冲突，报错退出，等待人工处理
@@ -45,7 +46,7 @@ jobs:
               exit 1
             fi
 
-            git commit -m "Merge upstream, resolve .last-sync conflict (keep deleted)"
+            git commit -m "Merge upstream, accept upstream .last-sync"
           fi
 
           git push origin master
