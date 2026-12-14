@@ -31,9 +31,9 @@ jobs:
           if git merge upstream/master --no-edit; then
             echo "✅ 合并成功，无冲突。"
           else
-            # 处理 .last-sync 的 modify/delete 冲突：直接接受上游版本
-            if git status --porcelain | grep -qE '^(DU|UD|AA|DD) \.last-sync$'; then
-              echo "🔧 检测到 .last-sync 冲突，接受上游版本。"
+            # 只要 .last-sync 在冲突列表里，无论什么类型，都直接采用上游版本
+            if git diff --name-only --diff-filter=U | grep -q '^\.last-sync$'; then
+              echo "🔧 检测到 .last-sync 冲突，自动接受上游版本。"
               git checkout upstream/master -- .last-sync
               git add -f .last-sync
             fi
